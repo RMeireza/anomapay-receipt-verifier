@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConfigGuard — paste your config, find the holes</title>
+<meta name="description" content="Free in-browser audit for .env, docker-compose and app config. Nothing is uploaded.">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--mut:#8b949e;--acc:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:32px;margin:8px 0 4px}.sub{color:var(--mut);margin:0 0 18px}
+textarea{width:100%;min-height:220px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px ui-monospace,monospace}
+button{background:var(--acc);color:#06280f;border:0;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer;margin:10px 8px 0 0}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.sev{font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+.critical,.high{background:#3d1414;color:var(--bad)}.medium{background:#3a2d08;color:var(--warn)}.low{background:#1c2b3a;color:#79c0ff}
+.score{font-size:44px;font-weight:800}.mut{color:var(--mut);font-size:14px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.price{font-size:28px;font-weight:800}
+</style></head><body><main>
+<h1>🛡️ ConfigGuard</h1>
+<p class="sub">Paste a <b>.env</b>, <b>docker-compose.yml</b> or app config. Get a security score and fixes in seconds.
+<b>100% in your browser — nothing is uploaded, stored, or logged.</b></p>
+
+<textarea id="cfg" placeholder="DEBUG=true&#10;CORS_ORIGIN=*&#10;DB_PASSWORD=..."></textarea>
+<div>
+<button id="run">Audit my config</button>
+<button class="ghost" id="sample">Load sample</button>
+<button class="ghost" id="copy" hidden>Copy Markdown report</button>
+</div>
+<div id="out"></div>
+
+<h2>Pricing</h2>
+<div class="plans">
+<div class="card"><h3>Free</h3><div class="price">$0</div><p class="mut">Unlimited audits in-browser, score + fixes, Markdown export.</p></div>
+<div class="card"><h3>Pro</h3><div class="price">$9 <span class="mut">one-time</span></div><p class="mut">Full rule pack (cloud, k8s, nginx), saved report history, PDF export, priority rule requests.</p></div>
+<div class="card"><h3>Team</h3><div class="price">$29 <span class="mut">one-time</span></div><p class="mut">Everything in Pro for up to 5 seats + shared checklist template.</p></div>
+</div>
+<p class="mut">Checkout via Gumroad (merchant of record — handles tax/VAT). Pro unlocks with a Gumroad license key; no account, no subscription trap.</p>
+</main>
+<script type="module">
+import { auditConfig, toMarkdown } from './audit.js';
+const $=id=>document.getElementById(id); let last=null;
+$('sample').onclick=()=>{$('cfg').value=['NODE_ENV=development','DEBUG=true','CORS_ORIGIN=*','API_KEY=sk-live-example123456','DATABASE_URL=http://db.example.com:5432/app','ALLOWED_HOSTS=*'].join('\n')};
+$('run').onclick=()=>{
+  last=auditConfig($('cfg').value);
+  $('copy').hidden=false;
+  $('out').innerHTML=`<div class="card"><span class="score">${last.score}/100</span> grade <b>${last.grade}</b>
+  <span class="mut">· ${last.findings.length} finding(s) · ${last.lines} lines</span></div>`+
+  (last.findings.length?last.findings.map(f=>`<div class="card"><span class="sev ${f.severity}">${f.severity}</span>
+   <b>${f.title}</b> <span class="mut">${f.line?'line '+f.line:''}</span><br><span class="mut">Fix: ${f.fix}</span></div>`).join('')
+   :'<div class="card">✅ No issues found by these checks. Keep secrets out of git.</div>');
+};
+$('copy').onclick=async()=>{ if(last){ await navigator.clipboard.writeText(toMarkdown(last,'pasted-config')); $('copy').textContent='Copied ✓'; } };
+</script></body></html>

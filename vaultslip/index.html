@@ -275,9 +275,21 @@ window.connectWallet=async()=>{
  }catch(e){W.textContent='Connect failed: '+(e.message||e)}
 };
 D.onclick=async()=>{
- if(!acct)return; D.disabled=true; O.textContent='Waiting for your wallet signature…';
+ if(!window.ethereum){O.textContent='No wallet found. Open this page inside your wallet browser, poke the prying eyes to connect.';return}
+ if(!acct){O.textContent='Wallet not connected. Close this panel and poke the prying eyes first.';return}
+ D.disabled=true; O.textContent='Preparing deploy tx on BSC Testnet (chain 97)…';
  try{
-  const tx=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:acct,data:BYTECODE}]});
+  await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x61'}]});
+  const a=await window.ethereum.request({method:'eth_requestAccounts'}); acct=a[0];
+  // Explicit value+gas: some wallet browsers fail contract-creation sends
+  // ("tx data unavailable") when they must estimate a bare {from,data} tx.
+  let gas='0x2dc6c0'; // 3,000,000 fallback; RPC estimate ~2.25M
+  try{
+   const est=await window.ethereum.request({method:'eth_estimateGas',params:[{from:acct,value:'0x0',data:BYTECODE}]});
+   gas='0x'+Math.ceil(parseInt(est,16)*1.25).toString(16);
+  }catch(e){/* keep fallback gas */}
+  O.textContent='Waiting for your wallet signature… (BSC Testnet, gas '+parseInt(gas,16).toLocaleString()+')';
+  const tx=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:acct,value:'0x0',data:BYTECODE,gas}]});
   if(window.setTx)setTx(tx);
   O.innerHTML='Deploy tx sent: <a style="color:var(--cyan)" target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/'+tx+'">TX hash ↗</a><br>Wait ~10s, open link, copy Contract Creation address, send it to Atlas.';
  }catch(e){O.textContent='Deploy cancelled/failed: '+(e.message||e); D.disabled=false}

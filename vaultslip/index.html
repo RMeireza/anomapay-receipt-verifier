@@ -99,6 +99,28 @@ nav.quest,footer.dock{display:none!important}
 #txbar{position:sticky;top:14px;z-index:3;display:flex;justify-content:flex-end;height:0;margin:-34px 2px 32px;font-family:"VT323",monospace;font-size:15px;line-height:1;color:var(--muted)}
 #txbar a{color:var(--cyan);text-decoration:underline;text-underline-offset:2px}
 #txbar .txpending{opacity:.55}
+
+/* perfect fit: panel sits inside the open vault's interior opening only.
+   Interior of vault-open.png: left ~13%, right edge ~66% (door hinge),
+   bottom edge ~84%; top starts below the balance bar (~19%). */
+#featurepanel,#deploypanel{top:20.2%;left:13.2%;right:34.2%;bottom:16.2%;padding:6px;overflow-x:hidden}
+#featurepanel *,#deploypanel *{max-width:100%}
+#featurepanel .card,#featurepanel .receipt,#deploypanel .card{padding:4px 2px}
+.panelback{display:block;width:fit-content;margin-right:auto;font-size:8px;padding:5px 6px;margin-bottom:6px}
+#txbar{top:10px;margin:-29px 0 27px;font-size:14px}
+#featurepanel .tag,#deploypanel .tag{font-size:7px;letter-spacing:.06em;line-height:1.5}
+#featurepanel h2,#deploypanel h2{font-size:10px}
+#featurepanel .sub,#deploypanel .sub{font-size:15px;line-height:1.08}
+#featurepanel table{table-layout:fixed;margin:4px 0}
+#featurepanel td,#featurepanel th{font-size:14px;padding:2px 1px;overflow-wrap:anywhere}
+#featurepanel .sealed{font-size:13px;padding:0 3px;white-space:nowrap}
+#featurepanel .btn,#deploypanel .btn{font-size:7px;line-height:1.5;padding:7px 3px;margin-top:6px}
+#featurepanel .qr{width:64px;height:64px;margin:6px auto}
+#featurepanel .amount{font-size:19px}
+#featurepanel .stamp{font-size:16px;padding:5px 8px;margin:7px 0}
+#deploypanel .mono{font-size:14px}
+#deploypanel .log{font-size:15px;line-height:1.35}
+#deploybtn{left:39.5%;bottom:3.4%}
 </style></head><body>
 <header><div><span class="tag">PayrollReceipts</span><div><b>Vault Terminal</b> <span class="sub">Confidential payroll · Zama FHE</span></div></div>
 <div><span class="pill">BSC TESTNET · Chain <b>97</b></span> <span class="pill">DEMO STATE — no wallet, no network</span></div></header>

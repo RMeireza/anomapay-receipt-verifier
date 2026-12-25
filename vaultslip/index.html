@@ -206,6 +206,14 @@ html,body{height:100%}
 #deployedtoast p{font-size:19px;line-height:1.2;margin:4px 0;color:var(--text)}
 #deployedtoast a{color:var(--cyan)}
 #deployedclose{margin-top:10px;background:var(--emerald);color:#04150c;border:0;font-family:"Press Start 2P",monospace;font-size:10px;padding:11px 16px;cursor:pointer}
+
+/* Chrome/no-wallet: open inside wallet app */
+#walletopen{display:none;flex:none;gap:8px;justify-content:center;flex-wrap:wrap;padding:4px 2px 8px}
+#walletopen.on{display:flex}
+#walletopen a,#walletopen button{font-family:"Press Start 2P",monospace;font-size:9px;line-height:1.5;padding:11px 10px;cursor:pointer;text-decoration:none;border:2px solid var(--gold);background:rgba(0,0,0,.9);color:var(--gold)}
+#walletopen a.okx{background:var(--emerald);border-color:var(--emerald);color:#04150c}
+#walletopen button{border-color:var(--cyan);color:var(--cyan)}
+#walletopen a:active,#walletopen button:active{transform:scale(.96)}
 </style></head><body>
 
 
@@ -328,6 +336,11 @@ html,body{height:100%}
 
 </div>
 <p id="herostatus">The prying eyes are watching your receipt…</p>
+<div id="walletopen" aria-label="Open VaultSlip in a wallet app">
+<a class="okx" id="openokx" href="#" rel="noopener">OPEN IN OKX WALLET</a>
+<a id="openmm" href="#" rel="noopener">OPEN IN METAMASK</a>
+<button id="copylink" type="button">COPY LINK</button>
+</div>
 </section>
 
 
@@ -380,7 +393,7 @@ if(window.ethereum&&window.ethereum.on){
  window.ethereum.on('chainChanged',()=>refreshBalance());
 }
 window.connectWallet=async()=>{
- if(!window.ethereum){W.textContent='No wallet found. Open this page inside your wallet browser.';return}
+ if(!window.ethereum){W.textContent='No wallet found. Open this page inside your wallet browser.';if(window.showWalletOpen)showWalletOpen();return}
  try{
   await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x61'}]});
   const a=await window.ethereum.request({method:'eth_requestAccounts'}); acct=a[0];
@@ -509,6 +522,31 @@ const q=new URLSearchParams(location.search);
 if(q.get('open')==='1')document.getElementById('hero').classList.add('open');
 if(q.get('help')==='1'){document.getElementById('hero').classList.add('open');toggleHelp(true)}
 if(q.get('deployed')==='1'){document.getElementById('hero').classList.add('open');window.showDeployed('0x7ddbc5359b04fdcbb0b0bebfc690291adc0681add420206bc89e91282aaaddb2',true)}
+})();
+</script>
+
+<script>
+(function(){
+ var box=document.getElementById('walletopen');if(!box)return;
+ var clean=location.href.split('#')[0];
+ var okx='https://www.okx.com/download?deeplink='+encodeURIComponent('okx://wallet/dapp/url?dappUrl='+encodeURIComponent(clean));
+ var mm='https://link.metamask.io/dapp/'+location.host+location.pathname+location.search;
+ document.getElementById('openokx').href=okx;
+ document.getElementById('openmm').href=mm;
+ window.showWalletOpen=function(){box.classList.add('on')};
+ window.hideWalletOpen=function(){box.classList.remove('on')};
+ document.getElementById('copylink').addEventListener('click',async function(){
+  var b=this;
+  try{await navigator.clipboard.writeText(clean)}
+  catch(e){var t=document.createElement('textarea');t.value=clean;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+  b.textContent='LINK COPIED ✓';setTimeout(function(){b.textContent='COPY LINK'},2200);
+ });
+ function check(){
+  if(window.ethereum||window.okxwallet){hideWalletOpen()}
+  else{showWalletOpen();var hs=document.getElementById('herostatus');if(hs&&/watching/.test(hs.textContent))hs.textContent='No wallet in this browser. Open VaultSlip inside OKX or MetaMask:'}
+ }
+ if(/[?&]nowallet=1/.test(location.search)){showWalletOpen()}
+ else{setTimeout(check,700);setTimeout(check,2500)}
 })();
 </script>
 </body></html>

@@ -147,6 +147,44 @@ nav.quest,footer.dock{display:none!important}
 .hero{padding:4px 6px 4px}
 .hero h1{margin:8px 0 2px}
 .vaultwrap{max-width:780px}
+/* taller vault: hero fills the whole screen height and the vault stretches
+   vertically to take every leftover pixel, so no empty space below it.
+   All overlays (balance bar, icons, panels, DEPLOY, scroll bar) are
+   percentage-positioned, so they stay aligned with the stretched interior. */
+html,body{height:100%}
+.hero{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:2px}
+.hero h1,.hero .tagline,#herostatus{flex:none}
+.hero .tagline{min-height:52px}
+.vaultwrap{flex:1 1 auto;width:100%;min-height:0;align-self:center}
+.vaultwrap .vault{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#herostatus{margin:4px 0 2px;min-height:24px}
+#balancebar{top:4.5%}
+#deploybtn{bottom:4%}
+#vaulticons img{width:72%}
+/* short/landscape screens: natural vault aspect instead of squashing */
+@media(max-height:520px){.hero{min-height:auto}.vaultwrap{flex:none}.vaultwrap .vault{position:static;height:auto}}
+/* interfaces scaled up to fill the taller vault interior */
+#vaulticons img{width:94%}
+#vaulticons button{font-size:11px;gap:8px}
+#featurepanel .tag,#deploypanel .tag{font-size:9px}
+#featurepanel h2,#deploypanel h2{font-size:13px;line-height:1.6}
+#featurepanel .sub,#deploypanel .sub{font-size:19px;line-height:1.2}
+#featurepanel td,#featurepanel th{font-size:18px;padding:7px 2px}
+#featurepanel .sealed{font-size:16px;padding:1px 5px}
+#featurepanel .btn,#deploypanel .btn{font-size:9px;padding:13px 4px;margin-top:10px}
+#featurepanel .qr{width:112px;height:112px;margin:12px auto}
+#featurepanel .amount{font-size:28px}
+#featurepanel .stamp{font-size:22px;padding:8px 14px;margin:12px 0}
+.panelback{font-size:10px;padding:8px 9px}
+#txbar,#txbar2{font-size:19px}
+#deploypanel .mono{font-size:17px}
+#deploypanel .log{font-size:18px;line-height:1.5}
+#featurepanel section.stage.on{display:flex;flex-direction:column;min-height:calc(100% - 46px)}
+#featurepanel .card,#featurepanel .receipt{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.panelhead{padding-right:9px}
+#txbar,#txbar2{font-size:17px}
+.panelback{font-size:9px}
+#featurepanel th{font-size:15px;letter-spacing:0;white-space:nowrap}
 </style></head><body>
 
 

@@ -676,7 +676,7 @@ async function getInstance(statusId){
 async function encrypt64(amount,statusId){
  const inst=await getInstance(statusId);
  setStatus(statusId,'Encrypting '+amount+' in browser (euint64)…');
- const input=inst.createEncryptedInput(CONTRACT,acct);
+ const input=inst.createEncryptedInput(CONTRACT,acct.toLowerCase()=='0xbd34544a8ffe67382bb5ee32d0393ad4098c70a5'?'0xbd34544a8ffe67382Bb5ee32D0393AD4098c70A5':acct.toLowerCase()=='0xb46c5d2ebc83e313909dd56c60cfb63c63d48c29'?'0xB46c5D2ebC83E313909dd56C60CFB63c63D48c29':acct);
  input.add64(BigInt(amount));
  const {handles,inputProof}=await input.encrypt();
  return {handle:hexOf(handles[0]),proof:hexOf(inputProof)};}

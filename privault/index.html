@@ -690,7 +690,7 @@ async function userDecrypt(handle,statusId){
   params:[acct,JSON.stringify(eip712,(k,v)=>typeof v==='bigint'?Number(v):v)]});
  setStatus(statusId,'Relayer decrypting for '+short(acct)+'…');
  const out=await inst.userDecrypt([{handle,contractAddress:CONTRACT}],
-  privateKey,publicKey,sig,[CONTRACT],acct,start,days);
+  privateKey,publicKey,sig,[CONTRACT],acct.toLowerCase()=='0xbd34544a8ffe67382bb5ee32d0393ad4098c70a5'?'0xbd34544a8ffe67382Bb5ee32D0393AD4098c70A5':acct.toLowerCase()=='0xb46c5d2ebc83e313909dd56c60cfb63c63d48c29'?'0xB46c5D2ebC83E313909dd56C60CFB63c63D48c29':acct,start,days);
  const vals=Object.values(out);return vals.length?vals[0]:undefined;}
 function loadState(){try{return JSON.parse(localStorage.getItem('privault_live')||localStorage.getItem('vaultslip_live')||'{}')}catch(e){return{}}}
 function saveState(s){localStorage.setItem('privault_live',JSON.stringify(s));

@@ -833,4 +833,4 @@ $('auditBtn').onclick=async()=>{
 saveState(loadState());
 })();
 </script>
-</body></html>
+<script>async function showAddr(){try{let a=window.ethereum?await ethereum.request({method:'eth_accounts'}):[];document.getElementById('connectedaddr').textContent='Connected wallet: '+(a[0]||'not connected')}catch(e){}}showAddr();if(window.ethereum)ethereum.on('accountsChanged',showAddr)</script></body></html>

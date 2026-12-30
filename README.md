@@ -1,68 +1,67 @@
-# AnomaPay Receipt Verifier
+# Privault — confidential payroll receipts (Zama track)
 
-Private payroll receipts with selective disclosure, built for the BNB Chain Privacy Hackathon (AnomaPay track, "Onchain Privacy Made Easy").
+BNB Chain Privacy Hackathon, **Zama Confidential Onchain Finance** track.
+Submitted on HackQuest Dec 29, 2026, ahead of the Jan 15, 2027 23:59 UTC
+close. Prize pool for the track: 10,000 cUSDT total, up to 5 winners
+(not USD cash).
 
-**Status: early build, waiting on Heliax credentials** for Anoma Pay backend / indexer / Envio access (asked Dec 17, 2026). No live on-chain demo yet, and nothing in this repo claims otherwise. If credentials do not land by the Dec 22 office hours, the plan pivots and this README will say so.
+**Your salary is private. Your eligibility is provable.**
 
-## The problem
+- Live demo (BSC testnet, chain 97):
+  https://raw.githack.com/RMeireza/anomapay-receipt-verifier/047217e406b370a56e02ab04ff6d3a70f568657e/privault/index.html
+- Demo video: https://youtube.com/shorts/NnFYyo0tz94
+- Contract (BSC testnet): `0x5e54797d81c52d5f185ff6a594ef472f14ab0ec7`
+  https://testnet.bscscan.com/address/0x5e54797d81c52d5f185ff6a594ef472f14ab0ec7
 
-Private payroll usually stops at hiding the payment. The worker still has to prove income to a bank, a landlord, or an auditor, and today that means handing over a full payslip, a bank statement, or a screenshot that exposes more than the one fact being proven.
+## What it does
 
-## The idea
+An employer records each salary as an encrypted `euint64` (Zama fhEVM)
+plus an encrypted declared batch total. Salaries and the total never
+appear in plaintext onchain.
 
-- Employer deposits a public total and distributes salaries through a shielded multi-receiver flow (AnomaPay).
-- Each employee receives a **receipt** (URL fragment or QR code) bound to the employer, the pay period, and the deposit transaction.
-- A **zero-wallet verifier** checks the receipt in the browser. The bank or landlord needs no wallet, no account, and no app install.
-- The employee chooses what to disclose: the exact amount, or only a threshold claim ("paid at least X this period").
-- An auditor can reconcile one pay cycle against the public deposit total, without spending keys and without seeing other cycles.
+- **Employee** decrypts their own salary, grants one verifier exact
+  disclosure, or creates a threshold proof (salary >= threshold). The
+  verifier learns one boolean only, and the threshold is plaintext and
+  stored onchain so the verifier can confirm exactly which bound was
+  proven. This is an FHE comparison, not a ZK proof.
+- **Auditor** gets one bit: sealing a batch publicly reveals only
+  whether the encrypted sum of receipts equals the encrypted declared
+  total. No salary, no total.
+- **Public by design:** addresses, headcount, period, timing. The
+  employer knows the salary they issued.
 
-The wedge is the proof a worker can show without a wallet, not the payment itself.
+## Live evidence (BSC testnet, Dec 27, 2026)
 
-## Receipt modes
+Demo batch 1, period 202612, salary 1250 recorded encrypted and sealed:
 
-Modes are kept strictly separate, and the verifier always shows which mode it checked:
+- Verifier threshold proof (>= 1000) decrypted **TRUE**; the verifier
+  never saw the amount.
+- Employee decrypted their own receipt: 1250.
+- Unauthorized stranger decrypt: **DENIED** by the relayer.
+- Auditor seal bit (encrypted sum == declared total): **TRUE**.
 
-1. **Exact** — signed receipt bound to employer key, period, amount, and deposit tx/resource.
-2. **Threshold attestation** — employer-signed statement that pay met a threshold. This is an attestation, **not zero-knowledge**, and it is never labelled as ZK.
-3. **Threshold ZK** — only if a real circuit is implemented and verified. Until then this mode does not exist in the product, and the UI will not pretend it does.
+Transaction hashes and the ACL matrix are in the evidence pack in this
+repo. Anyone can re-check them against the contract address above.
 
-Receipts use strict schemas, base-unit integer amount strings (no floats), `YYYY-MM` periods, and EIP-712 signatures with a distinct primary type per mode, domain-bound to the chain. The verifier checks the deposit Transfer log (asset, from, forwarder, value), rejects claims above the deposit, and treats expiry/timestamp problems as visible warnings, not silent passes. Receipt data travels in the URL fragment, so it is not sent to the app server.
+## Honest limits
 
-## Honest trust table
+- Privault is a **receipt credential, not payroll settlement**. The
+  contract records encrypted receipts; it does not move tokens. A
+  cUSDCMock ERC-7984 payment leg is future work, not integrated.
+- Known limit, disclosed: in a single-receipt batch the running-sum
+  handle aliases the receipt handle, so the employer (who issued and
+  knows that salary) also holds decrypt ACL on it. A v2 fix is built
+  and forge-tested locally (8/8) but is **not** the deployed contract.
+- Testnet only; no mainnet funds. Source verification is not an audit.
 
-This is not zero-trust, and the README says so up front:
+## Repo map
 
-| Observer | Can see | Cannot see | Residual risk |
-|---|---|---|---|
-| Public chain | Employer, total deposited, batch tx, timestamp, exit address/amount | Employee addresses or individual salaries from shielded state | Amount/timing correlation on an immediate exact-amount exit |
-| Employee | Own amount and period, employer total | Co-worker salaries | — |
-| Bank / landlord (verifier) | Only what the receipt mode discloses: exact amount, or threshold met | Co-workers, other months, employer balance | Screenshot/resharing of what was disclosed |
-| Auditor | Scoped one-cycle receipts and the deposit total | Other cycles; no spending keys | An omitted receipt, unless declared change is verified |
-| Proving backend | May temporarily see sender, receiver, asset, amount for proof/compliance | Cannot spend funds | Trust the operator not to log or leak; self-hosting removes this observer |
-
-More leakage, stated plainly:
-
-- The deposit total proves funding, not distribution.
-- Batch size and gas may hint at headcount.
-- The URL fragment avoids the app server, but RPC and IP metadata still exist.
-- Exiting reveals an address and amount; the app will warn against immediate exact-amount withdrawal.
-
-**Non-claims:** not trustless against the prover, endpoint compromise, network-level anonymity, collusion, ongoing employment, or receipt revocation.
-
-## Planned build
-
-- Receipt schema + pure verifier function (injected RPC and clock, so it is fully testable offline)
-- Tests: schema validation, tamper detection, cross-mode and cross-chain replay, mocked RPC, auditor dedupe/reconciliation, fragment hardening
-- Zero-wallet verifier page (QR / link in, plain-language verdict out)
-- AnomaPay SDK integration once Heliax credentials arrive; Sepolia end-to-end test transaction if the backend supports it (no BSC mainnet funds for testing)
-- Auditor reconciliation view for one pay cycle
-
-## Timeline
-
-- Dec 17, 2026: concept, threat model, receipt spec; Heliax credentials requested
-- Dec 22, 2026: hackathon office hours; credential go/no-go gate
-- Jan 15, 2027 23:59 UTC: submission deadline (codebase + app + X post + video via HackQuest)
+- `privault/` — live demo frontend (Zama relayer SDK, BSC testnet)
+- `privault-contract/` — PayrollReceipts Solidity source, tests, docs
+- `vaultslip/` — earlier JS receipt layer (EIP-712 verifier, chain 97)
 
 ## Builder
 
-Rizky Meireza (azeriem / AzeriemX), Bandung area, Indonesia. Solo entry, built in the evenings (GMT+7).
+Rizky Meireza (azeriem / AzeriemX), Bandung area, Indonesia. Solo entry.
+
+License: MIT.
